@@ -1,99 +1,55 @@
-# NVST-ExplainableAI: Advanced Explainable AI & 12-Channel Feature Attribution Visualizer
+# NVST-ExplainableAI: Repaired 2D SwinV2 Grad-CAM & Score-CAM Attribution Suite
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![Explainable AI](https://img.shields.io/badge/XAI-Score--CAM%20%2F%20Grad--CAM-brightgreen.svg)](https://github.com/jacobgil/pytorch-grad-cam)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Track: Architecture-Defining XAI](https://img.shields.io/badge/Track-Architecture--Defining%20XAI-103A66.svg)](docs/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-This repository implements the clinical explainability and visual attribution modules of the **Neuro-Vascular Symbiotic Transformer (NVST)** framework. By applying post-hoc interpretability techniques, the visualizer extracts **12 semantic feature channels** from a deep Swin Transformer backbone to characterize vessel wall integrity and generate automated diagnostic summaries.
+> **Project Architecture vs. Domain Mapping**: This repository provides the **Post-Hoc Explainable AI (XAI) Architecture** for Swin Transformer V2 carotid imaging models, pairing repaired 2D spatial Grad-CAM (`NVST-Visualizer Pro`) and gradient-free Score-CAM (`NVST-Pure Pro`) with anatomical carotid ROI cropping and physical millimeter centroid calibration.
 
 ---
 
-## 🔍 Visual Attribution Engine & The 12 Channels
+## 12-Channel Spatial Feature Decomposition
 
-We map deep feature representations from the final normalization layer of the Swin Transformer (`backbone.layers[-1].blocks[-1].norm1`) into 12 distinct physiological markers:
+`FeatureEngine.compute_12_channels` maps the repaired 2D Grad-CAM attribution field into 12 morphological and spectral transforms:
 
-| Channel ID | Feature Name | Computation Logic | Clinical Significance |
+| Channel ID | Feature Name | Mathematical Transform | Structural Proxy |
 |---|---|---|---|
-| **F01** | Vascular Density | $n(\text{CAM}^2)$ | Density of active vascular bed |
-| **F02** | Fractal Edge | $n(\sqrt{(\nabla_x \text{CAM})^2 + (\nabla_y \text{CAM})^2})$ | Boundary complexity & wall roughness |
-| **F03** | Texture Entropy | $n(\text{GaussianFilter}(\text{CAM}, \sigma=3))$ | Diffuse vs. focal activation patterns |
-| **F04** | Lumen Tortuosity | $n(\text{DistanceTransform}(\text{CAM}_{threshold}))$ | Curviness of the vascular line |
-| **F05** | Calcification | $n((1 - \text{CAM}) \cdot \text{CAM})$ | Localized high-contrast wall density changes |
-| **F06** | Micro-Vessels | $n(|\text{Laplacian}(\text{CAM})|)$ | Small branching vessel activation |
-| **F07** | Spectral Energy | $n(|\text{Gaussian}_2 - \text{Gaussian}_4|)$ | Spatial frequency differences in vessel walls |
-| **F08** | Skeleton Nodes | $n(\text{Erode}(\text{CAM}))$ | Principal structural axes |
-| **F09** | Inflammation Halo | $n(\text{Dilate}(\text{CAM}) - \text{CAM})$ | Boundary inflammation/edema proxies |
-| **F10** | Fiber Direction | $n(|\text{Sobel}_x| + |\text{Sobel}_y|)$ | Micro-fiber orientation |
-| **F11** | Allostatic Stress | Top 90th percentile of CAM | Primary hotspots of pathological stress |
-| **F12** | Background Mask | $\text{CAM} > 0.2$ | Region of interest extraction |
-
-*(Where $n(x)$ represents min-max normalization to the $[0,1]$ range.)*
+| **F01** | Vascular Density | `norm01(cam^2)` | Core high-activation regions |
+| **F02** | Fractal Edge | `norm01(||grad(cam)||)` | Boundary gradient magnitude |
+| **F03** | Texture Entropy | `norm01(Gaussian(cam, sigma=3))` | Diffuse vs. focal activation |
+| **F04** | Lumen Tortuosity | `norm01(distTransform(cam > 100/255))` | Distance to thresholded wall |
+| **F05** | Calcification | `norm01((1 - cam) * cam)` | Mid-attention boundary transitions |
+| **F06** | Micro-Vessels | `norm01(abs(Laplacian(cam, CV_32F)))` | High-frequency spatial details |
+| **F07** | Spectral Energy | `norm01(abs(DoG(sigma=2, 4)))` | Multi-scale band-pass energy |
+| **F08** | Skeleton Nodes | `norm01(erode(cam, uint8 3x3))` | Eroded core arterial axis |
+| **F09** | Inflammation Halo | `norm01(max(0, dilate(cam) - cam))` | Perivascular rim proxy |
+| **F10** | Fiber Direction | `norm01(abs(Sobel_x) + abs(Sobel_y))` | Directional wall gradient |
+| **F11** | Allostatic Stress | `norm01(cam >= P90)` | Top 10% hotspot mask |
+| **F12** | Background Mask | `norm01(cam[cam > 0.2])` | Active foreground mask |
 
 ---
 
-## 🧠 Methods: Score-CAM vs. Grad-CAM
-
-This repository supports two visual attribution methods:
-1. **Score-CAM (Gradient-Free)**: Recommended for critical diagnostics. It uses model predictions as weights for activation maps instead of gradients, eliminating gradient saturation noise.
-2. **Grad-CAM (Gradient-Based)**: Lightweight and fast, ideal for quick screening.
-
----
-
-## 📄 Automated Clinical Report Generation
-
-The visualizer includes an engine that parses the 12 extracted feature vectors to construct a clinical narrative:
-```text
-NVST CLINICAL DEEP INFERENCE REPORT | ID: clin_0001
-============================================================
-1. VASCULAR INTEGRITY ANALYSIS:
-   [!] HIGH CALCIFICATION RISK detected along vessel walls.
-   [!] SIGNIFICANT TORTUOSITY identified. Hemodynamic stress likely.
-
-2. ALLOSTATIC LOAD STATUS:
-   [CRITICAL] Allostatic Stress Hotspots detected (Peak: 0.94).
-   Immediate investigation of local tissue scaling violation recommended.
-```
+## Key Code Rectifications Applied
+- **Fixed 1-Pixel Vertical Stripe Artifact**: Added unified `swin_2d_reshape_transform` (handling both 4D `(B, H, W, C)` and 3D `(B, L, C)` tensors) and passed it to **both** `GradCAM` (previously omitted!) and `ScoreCAM`.
+- **Fixed Constant-1.0 Clinical Alert Trigger**: Replaced checks on min-max normalized `F11` (which forced `max == 1.0 > 0.8` on every scan) with unnormalized **Top-10% Focal Energy Share** and active coverage metrics.
+- **Anatomical ROI Cropping & Checkpoint Loading**: Added `crop_carotid_roi` (`_rect.txt` / central carotid window) to remove vendor HUD text, plus `NVST_CHECKPOINT` loading and full-RGB composite overlays.
+- **Fixed Markdown Table Syntax & OpenCV Kernels**: Used `uint8` morphology kernels and clean table formatting.
 
 ---
 
-## 📁 Repository Structure
+## Stage-by-Stage Technical Documentation (`docs/`)
 
-```
-.
-├── LICENSE
-├── README.md
-├── requirements.txt
-├── NVST_Pure_ScoreCAM_Analytics.ipynb
-└── NVST_Visualizer_GradCAM_Analytics.ipynb
-```
+| Stage | PDF Document | Scope |
+|---|---|---|
+| **Stage 01** | [Stage_01_SwinV2_Spatial_Reshape_Repair_and_ROI_Grounding.pdf](docs/Stage_01_SwinV2_Spatial_Reshape_Repair_and_ROI_Grounding.pdf) | Root cause & fix for 1-px vertical stripe bug, ROI cropping, checkpoints |
+| **Stage 02** | [Stage_02_12_Channel_GradCAM_Feature_Decomposition.pdf](docs/Stage_02_12_Channel_GradCAM_Feature_Decomposition.pdf) | Mathematical specification of channels F01-F12 and 3D stress topology |
+| **Stage 03** | [Stage_03_ScoreCAM_Gradient_Free_Saliency_and_Spatial_Metrics.pdf](docs/Stage_03_ScoreCAM_Gradient_Free_Saliency_and_Spatial_Metrics.pdf) | Gradient-free Score-CAM, `CF/` mm centroid calibration, RGB composite |
+| **Stage 04** | [Stage_04_Automated_Clinical_Narrative_and_Comparative_XAI_Guide.pdf](docs/Stage_04_Automated_Clinical_Narrative_and_Comparative_XAI_Guide.pdf) | Focal concentration alert fix & Grad-CAM vs. Score-CAM selection guide |
 
 ---
 
-## 🛠️ Installation & Setup
-
-Install interpretability and standard libraries:
+## Installation & License
 ```bash
 pip install -r requirements.txt
 ```
-
-### Dataset Structure
-The scripts expect a folder structure containing target images:
-```
-.
-└── IMAGES/
-    ├── clin_0001_L.tiff
-    └── ...
-```
-
----
-
-## 🚀 Usage
-
-Open the respective notebooks to execute the visualization pipelines:
-- **`NVST_Pure_ScoreCAM_Analytics.ipynb`**: Run Score-CAM processing, calculate coverage ratios, compute hotspot centroids, and generate clinical reports.
-- **`NVST_Visualizer_GradCAM_Analytics.ipynb`**: Generate standard 12-channel composite visual grids and overlays.
-
----
-
-## ⚖️ License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Licensed under the **MIT License** — see [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).

@@ -1,0 +1,28 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "NVST-ExplainableAI: Repaired 2D SwinV2 Grad-CAM & Score-CAM Attribution Suite",
+  "description": "NVST-ExplainableAI: Advanced Clinical Explainability and 12-Channel Vascular Feature Attribution Visualizer",
+  "codeRepository": "https://github.com/Runtime-Slayers/vascular-model-interpretability",
+  "issueTracker": "https://github.com/Runtime-Slayers/vascular-model-interpretability/issues",
+  "version": "1.0.0",
+  "dateModified": "2026-12-22",
+  "dateCreated": "2026-12-22",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0006-4010-050X",
+      "givenName": "Saran",
+      "familyName": "Boddu",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Amrita School of Artificial Intelligence, Amrita Vishwa Vidyapeetham, Coimbatore"
+      }
+    }
+  ],
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": "Jupyter Notebook",
+  "keywords": [
+    "vascular-model-interpretability"
+  ]
+}

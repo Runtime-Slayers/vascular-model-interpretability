@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "NVST-ExplainableAI: Repaired 2D SwinV2 Grad-CAM & Score-CAM Attribution Suite"
+authors:
+  - family-names: "Boddu"
+    given-names: "Saran"
+    orcid: "https://orcid.org/0009-0006-4010-050X"
+    affiliation: "Amrita School of Artificial Intelligence, Amrita Vishwa Vidyapeetham, Coimbatore"
+version: "1.0.0"
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/Runtime-Slayers/vascular-model-interpretability"
+keywords:
+  - "vascular-model-interpretability"

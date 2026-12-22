@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "vascular-model-interpretability"
+SPDX-PackageSupplier = "Runtime-Slayers (https://github.com/Runtime-Slayers/vascular-model-interpretability)"
+SPDX-PackageDownloadLocation = "https://github.com/Runtime-Slayers/vascular-model-interpretability"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Boddu Saran / Runtime-Slayers"
+SPDX-License-Identifier = "MIT"
